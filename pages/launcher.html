@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KOSE Launcher</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      color: #fff;
+    }
+
+    .launcher {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      max-width: 600px;
+      width: 90%;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 10px;
+      font-size: 2.5em;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .subtitle {
+      text-align: center;
+      margin-bottom: 30px;
+      opacity: 0.9;
+      font-size: 0.9em;
+    }
+
+    .mode-selector {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .mode-card {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 15px;
+      padding: 25px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 2px solid transparent;
+      text-align: center;
+    }
+
+    .mode-card:hover {
+      background: rgba(255, 255, 255, 0.25);
+      transform: translateY(-5px);
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .mode-card.selected {
+      border-color: #fff;
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .mode-icon {
+      font-size: 3em;
+      margin-bottom: 10px;
+    }
+
+    .mode-title {
+      font-size: 1.3em;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .mode-desc {
+      font-size: 0.85em;
+      opacity: 0.9;
+      line-height: 1.4;
+    }
+
+    .mode-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.3);
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 0.75em;
+      margin-top: 10px;
+    }
+
+    .badge-recommended { background: #51cf66; }
+    .badge-experimental { background: #ffd43b; color: #333; }
+
+    .launch-button {
+      width: 100%;
+      padding: 15px;
+      font-size: 1.2em;
+      font-weight: bold;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .launch-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .launch-button:active {
+      transform: translateY(0);
+    }
+
+    .launch-button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .info-section {
+      margin-top: 25px;
+      padding: 15px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      font-size: 0.85em;
+      line-height: 1.6;
+    }
+
+    .info-title {
+      font-weight: bold;
+      margin-bottom: 8px;
+      font-size: 1.1em;
+    }
+
+    .info-list {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    .info-list li {
+      padding: 5px 0;
+      padding-left: 20px;
+      position: relative;
+    }
+
+    .info-list li:before {
+      content: "•";
+      position: absolute;
+      left: 5px;
+    }
+
+    .version-info {
+      text-align: center;
+      margin-top: 20px;
+      opacity: 0.7;
+      font-size: 0.8em;
+    }
+  </style>
+</head>
+<body>
+  <div class="launcher">
+    <h1>🚀 KOSE</h1>
+    <div class="subtitle">Choose your game mode</div>
+
+    <div class="mode-selector">
+      <div class="mode-card" id="mode-flash" onclick="selectMode('flash')">
+        <div class="mode-icon">⚡</div>
+        <div class="mode-title">Flash PPAPI</div>
+        <div class="mode-desc">
+          Native Flash Player plugin with full compatibility
+        </div>
+        <div class="mode-badge badge-recommended">Recommended</div>
+      </div>
+
+      <div class="mode-card" id="mode-ruffle" onclick="selectMode('ruffle')">
+        <div class="mode-icon">🦀</div>
+        <div class="mode-title">Ruffle</div>
+        <div class="mode-desc">
+          Modern Flash emulator for browsers
+        </div>
+        <div class="mode-badge badge-experimental">Experimental</div>
+      </div>
+    </div>
+
+    <button class="launch-button" id="launch-btn" onclick="launchGame()" disabled>
+      Select a mode to continue
+    </button>
+
+    <div class="info-section" id="info-flash" style="display: none;">
+      <div class="info-title">Flash PPAPI Mode</div>
+      <ul class="info-list">
+        <li>Full game compatibility</li>
+        <li>Best performance</li>
+        <li>Socket connections supported</li>
+        <li>Requires Flash plugin (included)</li>
+      </ul>
+    </div>
+
+    <div class="info-section" id="info-ruffle" style="display: none;">
+      <div class="info-title">⚠️ Ruffle Mode - Known Issues</div>
+      <ul class="info-list">
+        <li>No Flash plugin required</li>
+        <li>Modern browser technology</li>
+        <li>❌ Socket connections NOT supported</li>
+        <li>❌ Cannot connect to game server</li>
+        <li>❌ ByteArray reading issues (Error #2030)</li>
+        <li>❌ Game will fail to load resources</li>
+        <li>⚠️ <strong>Use Flash PPAPI mode for actual gameplay</strong></li>
+      </ul>
+    </div>
+
+    <div class="version-info">
+      KOSE Client v1.0.0 | Platform: <span id="platform-info"></span>
+    </div>
+  </div>
+
+  <script>
+    let selectedMode = null;
+
+    // Display platform info
+    if (typeof myAPI !== 'undefined') {
+      document.getElementById('platform-info').textContent = 
+        `${myAPI.platform} (${myAPI.arch})`;
+    }
+
+    function selectMode(mode) {
+      selectedMode = mode;
+      
+      // Update UI
+      document.querySelectorAll('.mode-card').forEach(card => {
+        card.classList.remove('selected');
+      });
+      document.getElementById(`mode-${mode}`).classList.add('selected');
+
+      // Update button
+      const btn = document.getElementById('launch-btn');
+      btn.disabled = false;
+      btn.textContent = `Launch with ${mode === 'flash' ? 'Flash PPAPI' : 'Ruffle'}`;
+
+      // Show/hide info sections
+      document.getElementById('info-flash').style.display = 
+        mode === 'flash' ? 'block' : 'none';
+      document.getElementById('info-ruffle').style.display = 
+        mode === 'ruffle' ? 'block' : 'none';
+    }
+
+    function launchGame() {
+      if (!selectedMode) return;
+
+      const url = selectedMode === 'flash' 
+        ? 'http://127.0.0.1:9990/game.html'
+        : 'http://127.0.0.1:9990/game-ruffle.html';
+
+      if (typeof myAPI !== 'undefined') {
+        myAPI.navigateToUrl(url);
+      } else {
+        window.location.href = url;
+      }
+    }
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '1') selectMode('flash');
+      if (e.key === '2') selectMode('ruffle');
+      if (e.key === 'Enter' && selectedMode) launchGame();
+    });
+  </script>
+</body>
+</html>
